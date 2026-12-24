@@ -14,7 +14,8 @@ const VIEWS = {
     target: [20.05, -5.92, -44.45],
   },
   '02-brazier-court-wide': {
-    pos: [24.0, -5.42, -39.20],
+    // Shifted north: the knight monument now stands on the compass at (24, -39.6).
+    pos: [24.0, -5.42, -36.60],
     target: [24.0, -6.30, -45.60],
   },
   '03-portal-front': {
@@ -45,6 +46,23 @@ const VIEWS = {
   'bell-yoke': {
     pos: [26.35, -5.35, -36.50],
     target: [24.0, -3.55, -33.20],
+  },
+  // Knight monument on the processional compass
+  '07-monument-front': {
+    pos: [24.0, -5.45, -34.80],
+    target: [24.0, -4.90, -39.60],
+  },
+  '08-monument-close': {
+    pos: [25.90, -5.50, -37.00],
+    target: [23.90, -5.10, -39.50],
+  },
+  '09-monument-plaque': {
+    pos: [24.20, -6.35, -37.20],
+    target: [24.00, -6.40, -38.75],
+  },
+  '10-monument-back': {
+    pos: [24.0, -5.40, -44.60],
+    target: [24.0, -5.00, -39.60],
   },
 };
 
