@@ -34,7 +34,10 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * shading normal (the GeoBuilder/Babylon convention verified in geoBuilder.js).
  *
  * `shade(x, y, z, nx, ny, nz, aux)` works in statue-local metres (y = 0 at the
- * feet) and returns [r, g, b]; `partTints` multiplies that per part.
+ * feet) and returns [r, g, b]; `partTints` multiplies that per part, and
+ * `partLift` pulls a part's shading back toward white (1 = untouched, 0 = as
+ * shaded) — dense strand meshes such as hair carry far too much baked AO to
+ * take the same weathering as plate.
  */
 export function bakeFigureGeometry(figure, pose, {
   parts = KNIGHT_STILL_PARTS,
@@ -42,6 +45,7 @@ export function bakeFigureGeometry(figure, pose, {
   shade = null,
   headMorphs = null,
   partTints = null,
+  partLift = null,
 } = {}) {
   const M = pose.palette, root = pose.root;
   const cy = Math.cos(root.yaw), sy = Math.sin(root.yaw);
@@ -61,6 +65,7 @@ export function bakeFigureGeometry(figure, pose, {
     const A = mesh.streams._AUX;
     const blend = name === 'head' ? blendHead(mesh, headMorphs) : null;
     const tint = partTints && partTints[name] ? partTints[name] : null;
+    const lift = partLift && partLift[name] != null ? partLift[name] : null;
     const count = P.count, base = out.vertices;
 
     for (let i = 0; i < count; i++) {
@@ -95,6 +100,7 @@ export function bakeFigureGeometry(figure, pose, {
         const [lx, ly, lz] = local(x, y, z);
         const aux = A ? [A.data[i * A.stride] / 255, A.data[i * A.stride + 1] / 255, A.data[i * A.stride + 2] / 255, A.data[i * A.stride + 3] / 255] : null;
         col = shade ? shade(lx, ly, lz, nx, ny, nz, aux) : [1, 1, 1];
+        if (lift != null) col = [1 - (1 - col[0]) * lift, 1 - (1 - col[1]) * lift, 1 - (1 - col[2]) * lift];
         if (tint) col = [col[0] * tint[0], col[1] * tint[1], col[2] * tint[2]];
       }
 

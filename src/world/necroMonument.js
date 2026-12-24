@@ -53,18 +53,18 @@ const vnoise = (x, z) => {
  */
 export function stoneShade(x, y, z, nx, ny, nz, aux) {
   const ao = aux ? aux[1] : 1;
-  let k = 0.46 + 0.54 * ao;
-  k *= 0.68 + 0.32 * smooth(0, 1.05, y);                       // court grime climbing the feet
-  if (ny < 0) k *= 0.72 + 0.28 * (1 + ny);                     // undersides hold the dark
-  const up = smooth(0.35, 0.92, ny);
+  let k = 0.60 + 0.40 * ao;
+  k *= 0.82 + 0.18 * smooth(0, 1.05, y);                       // court grime climbing the feet
+  if (ny < 0) k *= 0.84 + 0.16 * (1 + ny);                     // undersides hold the dark
+  const up = smooth(0.4, 0.95, ny);
   const colonies = vnoise(x * 4.1 + 7.3, z * 4.1 - 2.9) * vnoise(x * 1.7, z * 1.7);
-  const lichen = up * smooth(0.34, 0.72, colonies);            // pale-green crusts only where rain sits
+  const lichen = up * smooth(0.42, 0.8, colonies);             // pale-green crusts only where rain sits
   const vert = smooth(0.45, 0.88, 1 - Math.abs(ny));
-  const streak = smooth(0.52, 0.9, vnoise(x * 9.0 + 31.7, z * 9.0)); // run-off lanes down the stone
-  k *= 1 - 0.15 * streak * vert;
-  const r = k * (1 - 0.13 * lichen);
-  const g = k * (1 - 0.02 * lichen);
-  const b = k * (1 - 0.20 * lichen);
+  const streak = smooth(0.55, 0.92, vnoise(x * 9.0 + 31.7, z * 9.0)); // run-off lanes down the stone
+  k *= 1 - 0.07 * streak * vert;
+  const r = k * (1 - 0.09 * lichen);
+  const g = k;
+  const b = k * (1 - 0.13 * lichen);
   return [r, g, b];
 }
 
@@ -91,13 +91,15 @@ export function buildMonumentPlinth(b, colliders, candles, lights) {
   b.monument.addQuad([X - H, h1, Z + H], [X + H, h1, Z + H], [X + H, h1, Z - H], [X - H, h1, Z - H], [0, 1, 0]);
 
   // Corner pilasters with base blocks and capitals, in carved limestone.
+  // Small features take a fine UV scale: at the world tile they would show a
+  // noise-sized crop of the weathered texture instead of its carving.
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const px = X + sx * H, pz = Z + sz * H;
-    b.limestone.addBox(px, y(0.76), pz, 0.17, 1.02, 0.17, 0, 2.6, 0.02);
-    b.limestone.addBox(px, y(0.32), pz, 0.23, 0.14, 0.23, 0, 2.6, 0.02);
-    b.limestone.addBox(px, y(1.20), pz, 0.23, 0.14, 0.23, 0, 2.6, 0.02);
+    b.limestone.addBox(px, y(0.76), pz, 0.17, 1.02, 0.17, 0, 1.0, 0.02);
+    b.limestone.addBox(px, y(0.32), pz, 0.23, 0.14, 0.23, 0, 0.7, 0.02);
+    b.limestone.addBox(px, y(1.20), pz, 0.23, 0.14, 0.23, 0, 0.7, 0.02);
   }
-  b.limestone.addBox(X, y(1.325), Z, 1.96, 0.11, 1.96, 0, 2.6, 0.04); // cornice
+  b.limestone.addBox(X, y(1.325), Z, 1.96, 0.11, 1.96, 0, 1.0, 0.04); // cornice
   b.slate.addBox(X, y(1.40), Z, 1.30, 0.04, 1.30, 0, 2.0, 0.015);     // statue bed
 
   // North face: the epitaph plate, recessed inside a limestone frame.
@@ -105,7 +107,7 @@ export function buildMonumentPlinth(b, colliders, candles, lights) {
   b.epitaph.addQuad([X - 0.47, y(0.62), nz], [X + 0.47, y(0.62), nz], [X + 0.47, y(1.04), nz], [X - 0.47, y(1.04), nz],
     [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   for (const [cx, cy, w, h] of [[X, y(0.585), 1.06, 0.07], [X, y(1.075), 1.06, 0.07], [X - 0.50, y(0.83), 0.07, 0.5], [X + 0.50, y(0.83), 0.07, 0.5]]) {
-    b.limestone.addBox(cx, cy, Z + H + 0.035, w, h, 0.07, 0, 2.0, 0.012);
+    b.limestone.addBox(cx, cy, Z + H + 0.035, w, h, 0.07, 0, 0.5, 0.012);
   }
 
   // South face: the owl-and-star relief, answering the crypt's own carving.
@@ -113,7 +115,7 @@ export function buildMonumentPlinth(b, colliders, candles, lights) {
   b.relief.addQuad([X + 0.33, y(0.53), rz], [X - 0.33, y(0.53), rz], [X - 0.33, y(1.19), rz], [X + 0.33, y(1.19), rz],
     [0, 0, -1], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   for (const [cx, cy, w, h] of [[X, y(0.50), 0.76, 0.06], [X, y(1.22), 0.76, 0.06], [X - 0.36, y(0.86), 0.06, 0.72], [X + 0.36, y(0.86), 0.06, 0.72]]) {
-    b.limestone.addBox(cx, cy, Z - H - 0.03, w, h, 0.06, 0, 2.0, 0.012);
+    b.limestone.addBox(cx, cy, Z - H - 0.03, w, h, 0.06, 0, 0.5, 0.012);
   }
 
   // The greatsword's tip enters a brass socket let into the bed.
@@ -129,8 +131,12 @@ export function buildMonumentPlinth(b, colliders, candles, lights) {
     candles.push({ x: cx, y: y(0.35), z: cz, h: 0.17, r: 0.04, halo: 0.2 });
   }
 
-  // Moon-key from the open sky above, warm pool from the votives on the north face.
-  lights.push({ x: X, y: y(4.3), z: Z, range: 10.5, r: 0.44, g: 0.58, b: 0.98, base: 2.7, intensity: 2.7, fl: 0.05, sp: 1.1, phase: 3.1 });
+  // Moon-key raked from high over the north face so the figure separates from
+  // the bright crypt arch; a dim cool fill from the south keeps the back and
+  // the hair readable between the two court braziers; warm pool from the
+  // votives on the north side.
+  lights.push({ x: X, y: y(4.3), z: Z + 2.4, range: 12.0, r: 0.44, g: 0.58, b: 0.98, base: 4.2, intensity: 4.2, fl: 0.05, sp: 1.1, phase: 3.1 });
+  lights.push({ x: X, y: y(3.2), z: Z - 3.2, range: 9.0, r: 0.40, g: 0.52, b: 0.90, base: 1.7, intensity: 1.7, fl: 0.06, sp: 1.3, phase: 5.7 });
   lights.push({ x: X, y: y(0.8), z: Z + 1.1, range: 6.2, r: 1.0, g: 0.62, b: 0.26, base: 1.5, intensity: 1.5, fl: 0.24, sp: 5.5, phase: 1.7 });
 
   colliders.push({ type: 'circle', x: X, z: Z, r: MONUMENT.COLLIDER_R, tag: 'necro-knight-monument' });
@@ -156,6 +162,7 @@ async function loadKnightStatue(scene, mats) {
     shade: stoneShade,
     headMorphs: { blink: 0.45, frown: 0.10 },
     partTints: { sword: [0.84, 0.87, 0.93] },
+    partLift: { hair: 0.42 },
   });
   const builder = new GeoBuilder('necro_knight_monument', null);
   builder.positions = geo.positions;

@@ -64,6 +64,10 @@ const VIEWS = {
     pos: [24.0, -5.40, -44.60],
     target: [24.0, -5.00, -39.60],
   },
+  '11-monument-hero': {
+    pos: [25.45, -6.05, -36.35],
+    target: [23.90, -4.95, -39.45],
+  },
 };
 
 function parseArgs(argv) {

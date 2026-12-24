@@ -24,6 +24,7 @@ const geo = bakeFigureGeometry(figure, pose, {
   shade: stoneShade,
   headMorphs: { blink: 0.45, frown: 0.10 },
   partTints: { sword: [0.84, 0.87, 0.93] },
+  partLift: { hair: 0.42 },
 });
 
 const builders = Object.fromEntries(['slate', 'monument', 'limestone', 'epitaph', 'relief', 'brass'].map((k) => [k, new GeoBuilder(k, null)]));
@@ -108,11 +109,11 @@ test('The plinth stands on the compass and leaves every route clear', () => {
   assert.equal(collider.x, MONUMENT.X);
   assert.equal(collider.z, MONUMENT.Z);
 
-  // Four votives, one cool moon key and one warm pool.
+  // Four votives, a cool moon key, a cool back-fill and one warm pool.
   assert.equal(candles.length, 4);
   for (const c of candles) assert.ok(Math.abs(c.y - (FLOOR + 0.35)) < 1e-9);
-  assert.equal(lights.length, 2);
-  assert.ok(lights[0].b > lights[0].r && lights[1].r > lights[1].b);
+  assert.equal(lights.length, 3);
+  assert.ok(lights[0].b > lights[0].r && lights[1].b > lights[1].r && lights[2].r > lights[2].b);
 
   // The Keeper's patrol and the QA walk route keep their clearance.
   const route = [[17.6, -42], [17.6, -34.3], [24, -34.3], [33.1, -34.3], [33.1, -42.1], [24, -41.9]];
