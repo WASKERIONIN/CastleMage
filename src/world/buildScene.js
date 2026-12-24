@@ -23,6 +23,7 @@ import { buildLightingProps } from './buildLightingProps.js';
 import { buildObservatory } from './buildObservatory.js';
 import { buildNecropolis } from './buildNecropolis.js';
 import { buildNecropolisDetails } from './buildNecropolisDetails.js';
+import { buildNecroMonument, MONUMENT } from './necroMonument.js';
 import { buildAstralSea } from './buildAstralSea.js';
 import { ASTRAL, astralMovementLayer, getAstralZoneName, isPointInAstralSea } from './astralSeaState.js';
 import { buildForest } from './buildForest.js';
@@ -73,6 +74,7 @@ export const LORE_ANCHORS = {
   cloister_prayer: { ...CLOISTER_PRAYER, radius: 1.85, maxDy:.85 },
   necro_tomb: { x: 8.14, y: NECROPOLIS.COURT_FLOOR_Y + 1.6, z: -40.2, radius: 3.3 },
   necro_basin: { x: 24, y: NECROPOLIS.COURT_FLOOR_Y + 1.85, z: -52.55, radius: 3.4 },
+  necro_monument: { x: MONUMENT.X, y: NECROPOLIS.COURT_FLOOR_Y + 0.83, z: MONUMENT.Z + 0.89, radius: 2.4 },
   astral_ring: { x: ASTRAL.ISLANDS.center.x, y: ASTRAL.ISLANDS.center.y + 1.4, z: ASTRAL.ISLANDS.center.z + 1.85, radius: 3.4, maxDy: 1.5 },
   astral_monoliths: { x: ASTRAL.ISLANDS.west.x, y: ASTRAL.ISLANDS.west.y + 1.6, z: ASTRAL.ISLANDS.west.z, radius: 4.2, maxDy: 1.8 },
   astral_arch: { x: ASTRAL.ISLANDS.east.x + 1.9, y: ASTRAL.ISLANDS.east.y + 1.3, z: ASTRAL.ISLANDS.east.z + 0.5, radius: 3.8, maxDy: 1.6 },
@@ -173,6 +175,7 @@ export function buildCastleScene(scene) {
   // the Viaduct's south parapet opening.
   const necropolis = buildNecropolis(builders, colliders, lanternAnchors, candleSpots);
   const necroDetails = buildNecropolisDetails(scene, mats, colliders);
+  const necroMonument = buildNecroMonument(scene, mats, colliders, candleSpots);
   const astralSea = buildAstralSea(scene, mats, matLib.tex);
   for (const m of astralSea.meshes) m.setEnabled(false);
   const forest = buildForest(scene, matLib.tex);
@@ -226,7 +229,7 @@ export function buildCastleScene(scene) {
   const lighting = buildLightingProps(scene, builders, mats, windows, candleSpots, lanternAnchors, rng, [
     ...observatory.brazierSpots, ...greatHall.brazierSpots, ...necropolis.brazierSpots,
   ]);
-  lighting.lightDefs.push(...scriptorium.lightDefs, ...cloister.lightDefs, ...necropolis.lightDefs, ...necroDetails.lightDefs, ...counterweight.lightDefs);
+  lighting.lightDefs.push(...scriptorium.lightDefs, ...cloister.lightDefs, ...necropolis.lightDefs, ...necroDetails.lightDefs, ...necroMonument.lightDefs, ...counterweight.lightDefs);
   matLib.setWorldLights(lighting.lightDefs);
 
   // 5. Compile batched meshes and populate the planar floor MirrorTexture renderList!
