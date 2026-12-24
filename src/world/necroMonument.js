@@ -152,11 +152,29 @@ const PAIRS = Object.freeze([
   ['brass', 'brass'],
 ]);
 
+/**
+ * The 5 MB figure file goes through the dev/proxy chain, where a single dropped
+ * request would silently leave the plinth without its knight — retry before
+ * giving up, and let the caller shout in the console.
+ */
+async function fetchGlb(url, attempts = 3) {
+  let lastErr = null;
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`knight.glb: ${res.status}`);
+      return await res.arrayBuffer();
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+    }
+  }
+  throw lastErr;
+}
+
 /** Skinned still -> static mesh with the carved-limestone world material. */
 async function loadKnightStatue(scene, mats) {
-  const res = await fetch('./models/knight.glb');
-  if (!res.ok) throw new Error(`knight.glb: ${res.status}`);
-  const figure = parseFigure(await res.arrayBuffer());
+  const figure = parseFigure(await fetchGlb('./models/knight.glb'));
   const pose = poseStill(figure, STATUE_POSE);
   const geo = bakeFigureGeometry(figure, pose, {
     shade: stoneShade,
@@ -189,7 +207,10 @@ export function buildNecroMonument(scene, mats, colliders, candleSpots) {
     if (mesh) meshes.push(mesh);
   }
   loadKnightStatue(scene, mats)
-    .then((mesh) => { if (mesh) meshes.push(mesh); })
-    .catch((err) => console.warn('necro monument: knight statue failed', err));
+    .then((mesh) => {
+      if (mesh) meshes.push(mesh);
+      console.info('Нижний некрополь: статуя рыцаря установлена на постаменте');
+    })
+    .catch((err) => console.error('Нижний некрополь: статуя рыцаря не загрузилась', err));
   return { meshes, lightDefs };
 }
